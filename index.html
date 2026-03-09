@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motorsport Concesionario</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Barlow:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --crimson: #c0392b;
+  --crimson-dark: #922b21;
+  --gold: #c9a84c;
+  --ink: #0a0a0a;
+  --ink2: #141414;
+  --ink3: #1e1e1e;
+  --faint: rgba(255,255,255,0.06);
+  --white: #f5f5f0;
+  --serif: 'Playfair Display', Georgia, serif;
+  --sans: 'Barlow', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--ink);
+  color: var(--white);
+  overflow-x: hidden;
+}
+
+
+
+/* NOISE */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.03;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* HEADER */
+header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 22px 56px;
+  background: linear-gradient(to bottom, rgba(10,10,10,0.95), transparent);
+  transition: background 0.4s, border-color 0.4s;
+}
+header.scrolled {
+  background: rgba(10,10,10,0.96);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  backdrop-filter: blur(12px);
+}
+.logo {
+  font-family: var(--serif);
+  font-size: 20px; font-weight: 900;
+  letter-spacing: 4px; text-transform: uppercase;
+  color: var(--white);
+}
+.logo span { color: var(--crimson); }
+nav { display: flex; gap: 2px; align-items: center; }
+nav a {
+  color: rgba(255,255,255,0.5);
+  text-decoration: none;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: 9px 14px; border-radius: 3px;
+  transition: color 0.2s, background 0.2s;
+}
+nav a:hover { color: var(--white); background: var(--faint); }
+nav a.cta {
+  background: var(--crimson); color: #fff;
+  margin-left: 10px; padding: 9px 22px;
+}
+nav a.cta:hover { background: var(--crimson-dark); }
+
+/* HERO */
+.hero {
+  position: relative; height: 100vh; min-height: 640px;
+  display: flex; flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 56px 88px;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background: url("https://i.pinimg.com/736x/2d/3f/63/2d3f6377c55f570bff88b80da459a1f4.jpg") center/cover no-repeat;
+  transform: scale(1.06);
+  animation: heroZoom 14s ease-out forwards;
+}
+@keyframes heroZoom { to { transform: scale(1); } }
+.hero-bg::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(165deg, rgba(10,10,10,0.15) 0%, rgba(10,10,10,0.05) 35%, rgba(10,10,10,0.8) 70%, rgba(10,10,10,1) 100%);
+}
+.hero-badge {
+  position: relative; z-index: 2;
+  display: inline-flex; align-items: center; gap: 12px;
+  font-size: 10px; font-weight: 700; letter-spacing: 4px;
+  text-transform: uppercase; color: var(--gold);
+  margin-bottom: 22px;
+  opacity: 0; animation: fadeUp 0.8s 0.4s ease forwards;
+}
+.hero-badge::before { content: ''; display: block; width: 30px; height: 1px; background: var(--gold); }
+.hero-quote {
+  position: relative; z-index: 2;
+  font-family: var(--serif); font-style: italic;
+  font-size: 15px; color: rgba(255,255,255,0.4);
+  margin-bottom: 14px; max-width: 480px;
+  border-left: 2px solid var(--crimson); padding-left: 16px;
+  line-height: 1.7;
+  opacity: 0; animation: fadeUp 0.8s 0.55s ease forwards;
+}
+.hero h1 {
+  position: relative; z-index: 2;
+  font-family: var(--serif);
+  font-size: clamp(50px, 7.5vw, 92px);
+  font-weight: 900; line-height: 1.0;
+  letter-spacing: -1px; margin-bottom: 24px;
+  opacity: 0; animation: fadeUp 0.9s 0.7s ease forwards;
+}
+.hero h1 em { font-style: italic; color: var(--crimson); }
+.hero-sub {
+  position: relative; z-index: 2;
+  font-size: 13px; font-weight: 300;
+  color: rgba(255,255,255,0.45); letter-spacing: 2px;
+  margin-bottom: 38px;
+  opacity: 0; animation: fadeUp 0.8s 0.85s ease forwards;
+}
+.hero-actions {
+  position: relative; z-index: 2;
+  display: flex; gap: 20px; align-items: center;
+  opacity: 0; animation: fadeUp 0.8s 1s ease forwards;
+}
+.btn-primary {
+  background: var(--crimson); color: #fff;
+  padding: 15px 40px; border-radius: 2px;
+  text-decoration: none;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 3px; text-transform: uppercase;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.btn-primary:hover {
+  background: var(--crimson-dark); transform: translateY(-2px);
+  box-shadow: 0 10px 32px rgba(192,57,43,0.4);
+}
+.btn-ghost {
+  color: rgba(255,255,255,0.6); text-decoration: none;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase;
+  display: flex; align-items: center; gap: 10px;
+  transition: color 0.2s;
+}
+.btn-ghost::after { content: '→'; font-size: 15px; transition: transform 0.2s; }
+.btn-ghost:hover { color: #fff; }
+.btn-ghost:hover::after { transform: translateX(5px); }
+.hero-scroll {
+  position: absolute; bottom: 30px; right: 56px; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  opacity: 0; animation: fadeIn 1s 1.5s ease forwards;
+}
+.hero-scroll span {
+  font-size: 9px; letter-spacing: 3px; text-transform: uppercase;
+  color: rgba(255,255,255,0.25); writing-mode: vertical-rl;
+}
+.scroll-line {
+  width: 1px; height: 48px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.3), transparent);
+  animation: scrollPulse 2s infinite;
+}
+@keyframes scrollPulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+/* SECTION SHARED */
+.section { padding: 100px 56px; }
+.section-header {
+  display: flex; align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 56px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  padding-bottom: 26px;
+}
+.section-label {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 4px; text-transform: uppercase;
+  color: var(--crimson); margin-bottom: 8px;
+}
+.section-title {
+  font-family: var(--serif);
+  font-size: clamp(28px, 3.5vw, 44px);
+  font-weight: 700; color: var(--white); line-height: 1.1;
+}
+.section-count {
+  font-family: var(--serif);
+  font-size: 56px; font-weight: 900;
+  color: rgba(255,255,255,0.05); line-height: 1;
+}
+
+/* VEHICLE CATEGORY CARDS */
+#vehiculos { background: var(--ink2); }
+.vehicles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+.cat-card {
+  position: relative; overflow: hidden;
+  aspect-ratio: 3/4; background: var(--ink3);
+}
+.cat-card img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform 0.7s cubic-bezier(0.25,0.46,0.45,0.94), filter 0.5s;
+  filter: brightness(0.55) saturate(0.7);
+}
+.cat-card:hover img { transform: scale(1.08); filter: brightness(0.35) saturate(0.5); }
+.cat-card-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(10,10,10,0.97) 0%, transparent 60%);
+  display: flex; flex-direction: column;
+  justify-content: flex-end;
+  padding: 36px 30px;
+}
+.cat-card-num {
+  font-family: var(--serif);
+  font-size: 68px; font-weight: 900;
+  color: rgba(255,255,255,0.06); line-height: 1; margin-bottom: -8px;
+}
+.cat-card-name {
+  font-family: var(--serif);
+  font-size: 30px; font-weight: 700; color: var(--white);
+  margin-bottom: 6px; transition: color 0.3s;
+}
+.cat-card:hover .cat-card-name { color: var(--crimson); }
+.cat-card-desc {
+  font-size: 12px; font-weight: 300;
+  color: rgba(255,255,255,0.38); letter-spacing: 1px; margin-bottom: 22px;
+}
+.cat-card-link {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 10px; font-weight: 700; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--white);
+  text-decoration: none; transition: gap 0.2s, color 0.2s;
+}
+.cat-card-link::after { content: '→'; font-size: 14px; }
+.cat-card:hover .cat-card-link { gap: 16px; color: var(--crimson); }
+
+/* CAR CARDS */
+.cars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.car-card {
+  background: var(--ink3);
+  border-radius: 2px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.04);
+  transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+  position: relative;
+}
+.car-card::after {
+  content: ''; position: absolute;
+  bottom: 0; left: 0; right: 0; height: 2px;
+  background: var(--crimson);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+.car-card:hover { border-color: rgba(255,255,255,0.1); transform: translateY(-6px); box-shadow: 0 24px 48px rgba(0,0,0,0.55); }
+.car-card:hover::after { transform: scaleX(1); }
+.car-card-img { position: relative; overflow: hidden; height: 210px; }
+.car-card-img img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94), filter 0.4s;
+  filter: brightness(0.8) saturate(0.85);
+}
+.car-card:hover .car-card-img img { transform: scale(1.07); filter: brightness(0.65) saturate(1); }
+.car-card-img::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to top, var(--ink3) 0%, transparent 55%);
+}
+.card-content { padding: 20px 22px 24px; }
+.card-brand {
+  font-size: 9px; font-weight: 700; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--crimson); margin-bottom: 5px;
+}
+.card-content h3 {
+  font-family: var(--serif);
+  font-size: 20px; font-weight: 700; color: var(--white);
+  margin-bottom: 6px; line-height: 1.2;
+}
+.card-content p {
+  font-size: 12px; font-weight: 300;
+  color: rgba(255,255,255,0.38); letter-spacing: 0.5px; margin-bottom: 16px;
+}
+.card-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 16px; padding-top: 16px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.price {
+  font-family: var(--serif);
+  font-size: 20px; font-weight: 700; color: var(--white);
+}
+.card-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: rgba(255,255,255,0.45); text-decoration: none;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  transition: color 0.2s, border-color 0.2s;
+}
+.card-btn::after { content: '→'; font-size: 13px; transition: transform 0.2s; }
+.card-btn:hover { color: var(--crimson); border-color: var(--crimson); }
+.card-btn:hover::after { transform: translateX(4px); }
+
+#nuevos    { background: var(--ink); }
+#seminuevos{ background: var(--ink2); }
+#usados    { background: var(--ink); }
+
+/* SERVICES */
+#servicios { background: var(--ink2); }
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+.service-card {
+  position: relative; overflow: hidden;
+  height: 380px; background: var(--ink3);
+}
+.service-card img {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: brightness(0.35) saturate(0.5);
+  transition: transform 0.6s ease, filter 0.5s;
+}
+.service-card:hover img { transform: scale(1.06); filter: brightness(0.25) saturate(0.4); }
+.service-overlay {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 36px 30px;
+  background: linear-gradient(to top, rgba(10,10,10,0.92) 0%, transparent 60%);
+}
+.service-icon { font-size: 26px; margin-bottom: 14px; transition: transform 0.3s; }
+.service-card:hover .service-icon { transform: scale(1.2); }
+.service-name {
+  font-family: var(--serif);
+  font-size: 26px; font-weight: 700; color: var(--white); margin-bottom: 8px;
+}
+.service-desc {
+  font-size: 12px; font-weight: 300;
+  color: rgba(255,255,255,0.42); line-height: 1.7;
+  margin-bottom: 22px; max-width: 250px;
+}
+.service-link {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 10px; font-weight: 700; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--crimson);
+  text-decoration: none; transition: gap 0.2s;
+}
+.service-link::after { content: '→'; font-size: 14px; }
+.service-card:hover .service-link { gap: 16px; }
+
+/* CONTACT */
+#contacto { background: var(--ink); position: relative; overflow: hidden; }
+#contacto::before {
+  content: 'MOTORSPORT';
+  position: absolute; left: -10px; bottom: -80px;
+  font-family: var(--serif); font-size: 220px; font-weight: 900;
+  color: rgba(255,255,255,0.02);
+  white-space: nowrap; pointer-events: none; line-height: 1;
+}
+.contact-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 80px; align-items: start;
+}
+.contact-info h2 {
+  font-family: var(--serif);
+  font-size: clamp(36px, 4vw, 52px); font-weight: 900;
+  line-height: 1.1; margin-bottom: 20px;
+}
+.contact-info h2 em { font-style: italic; color: var(--crimson); }
+.contact-info p {
+  font-size: 14px; font-weight: 300;
+  color: rgba(255,255,255,0.42); line-height: 1.9; margin-bottom: 40px;
+}
+.contact-details { display: flex; flex-direction: column; gap: 16px; }
+.contact-detail {
+  display: flex; align-items: center; gap: 14px;
+  font-size: 13px; color: rgba(255,255,255,0.55);
+}
+.contact-detail .icon {
+  width: 36px; height: 36px;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0;
+}
+form { display: flex; flex-direction: column; gap: 18px; }
+.form-group { position: relative; }
+input, textarea {
+  width: 100%; padding: 16px 0;
+  background: transparent; border: none;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  color: var(--white);
+  font-family: var(--sans); font-size: 14px; font-weight: 300;
+  outline: none; resize: none;
+  transition: border-color 0.3s;
+}
+input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.22); }
+input:focus, textarea:focus { border-bottom-color: var(--crimson); }
+button[type=submit] {
+  background: var(--crimson); color: #fff; border: none;
+  padding: 17px 42px;
+  font-family: var(--sans); font-size: 11px; font-weight: 700;
+  letter-spacing: 3px; text-transform: uppercase;
+  cursor: pointer; border-radius: 2px; align-self: flex-start; margin-top: 6px;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+button[type=submit]:hover {
+  background: var(--crimson-dark); transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(192,57,43,0.3);
+}
+
+/* FOOTER */
+footer {
+  background: var(--ink);
+  border-top: 1px solid rgba(255,255,255,0.05);
+  padding: 50px 56px 36px;
+}
+.footer-inner {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 36px;
+}
+.footer-logo {
+  font-family: var(--serif);
+  font-size: 22px; font-weight: 900;
+  letter-spacing: 4px; color: var(--white);
+}
+.footer-logo span { color: var(--crimson); }
+.footer-links { display: flex; gap: 28px; flex-wrap: wrap; }
+.footer-links a {
+  color: rgba(255,255,255,0.28); text-decoration: none;
+  font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+  transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--white); }
+.footer-bottom {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.04);
+}
+.footer-bottom p { font-size: 11px; color: rgba(255,255,255,0.18); letter-spacing: 1px; }
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(26px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.reveal {
+  opacity: 0; transform: translateY(30px);
+  transition: opacity 0.75s ease, transform 0.75s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+  header { padding: 18px 28px; }
+  .section { padding: 72px 28px; }
+  .hero { padding: 0 28px 72px; }
+  .hero-scroll { right: 28px; }
+  .contact-grid { grid-template-columns: 1fr; gap: 52px; }
+  footer { padding: 40px 28px 28px; }
+}
+@media (max-width: 860px) {
+  .vehicles-grid, .services-grid { grid-template-columns: 1fr; }
+  .cars-grid { grid-template-columns: 1fr 1fr; }
+  nav a:not(.cta) { display: none; }
+}
+@media (max-width: 560px) {
+  .cars-grid { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 40px; }
+  .footer-inner { flex-direction: column; gap: 20px; }
+  .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header id="header">
+  <div class="logo">MOTOR<span>SPORT</span></div>
+  <nav>
+    <a href="#inicio">Inicio</a>
+    <a href="#nuevos">Nuevos</a>
+    <a href="#seminuevos">Seminuevos</a>
+    <a href="#usados">Usados</a>
+    <a href="#servicios">Servicios</a>
+    <a href="#contacto" class="cta">Cotizar</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-bg"></div>
+  <div class="hero-badge">Concesionario Premium · México</div>
+  <div class="hero-quote">"El auto que manejas dice quién eres. Elige con pasión."</div>
+  <h1>Encuentra tu<br><em>Auto Ideal</em></h1>
+  <p class="hero-sub">Deportivos · Familiares · Lujo — Para cada estilo de vida</p>
+  <div class="hero-actions">
+    <a href="#vehiculos" class="btn-primary">Ver Vehículos</a>
+    <a href="#contacto" class="btn-ghost">Cotizar ahora</a>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- NUESTROS VEHÍCULOS -->
+<section class="section" id="vehiculos">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-label">Explora</div>
+      <div class="section-title">Nuestros Vehículos</div>
+    </div>
+    <div class="section-count">03</div>
+  </div>
+  <div class="vehicles-grid">
+    <div class="cat-card reveal">
+      <img src="https://laopinion.com/wp-content/uploads/sites/3/2023/07/Ford-Mustang-GT-2024-1.jpg?w=1200" alt="Nuevos">
+      <div class="cat-card-overlay">
+        <div class="cat-card-num">01</div>
+        <div class="cat-card-name">Nuevos</div>
+        <div class="cat-card-desc">Directo de agencia · Garantía total</div>
+        <a href="#nuevos" class="cat-card-link">Explorar</a>
+      </div>
+    </div>
+    <div class="cat-card reveal" style="transition-delay:0.12s">
+      <img src="https://i.blogs.es/a5eacf/golf-gti/840_560.jpeg" alt="Seminuevos">
+      <div class="cat-card-overlay">
+        <div class="cat-card-num">02</div>
+        <div class="cat-card-name">Seminuevos</div>
+        <div class="cat-card-desc">Certificados · Revisados · Con historial</div>
+        <a href="#seminuevos" class="cat-card-link">Explorar</a>
+      </div>
+    </div>
+    <div class="cat-card reveal" style="transition-delay:0.24s">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/7/76/2020_Nissan_Versa_SV_1.6L%2C_front_2.29.20.jpg" alt="Usados">
+      <div class="cat-card-overlay">
+        <div class="cat-card-num">03</div>
+        <div class="cat-card-name">Usados</div>
+        <div class="cat-card-desc">Precio accesible · Máxima confianza</div>
+        <a href="#usados" class="cat-card-link">Explorar</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NUEVOS -->
+<section class="section" id="nuevos">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-label">Colección</div>
+      <div class="section-title">Vehículos Nuevos</div>
+    </div>
+    <div class="section-count">04</div>
+  </div>
+  <div class="cars-grid">
+    <div class="car-card reveal">
+      <div class="car-card-img"><img src="https://laopinion.com/wp-content/uploads/sites/3/2023/07/Ford-Mustang-GT-2024-1.jpg?w=1200" alt="Ford Mustang GT"></div>
+      <div class="card-content">
+        <div class="card-brand">Ford</div>
+        <h3>Mustang GT</h3>
+        <p>Motor V8 5.0L &nbsp;·&nbsp; 486 HP</p>
+        <div class="card-footer"><span class="price">$1,150,000 MXN</span><a href="#contacto" class="card-btn">Cotizar</a></div>
+      </div>
+    </div>
+    <div class="car-card reveal" style="transition-delay:0.1s">
+      <div class="car-card-img"><img src="https://www.fordgarzasada.mx/Assets/ModelosNuevos/Img/Modelos/LOBO-RAPTOR/25/coloresred/NEGRO-OBSIDIANA.png" alt="F150 Raptor"></div>
+      <div class="card-content">
+        <div class="card-brand">Ford</div>
+        <h3>F-150 Raptor</h3>
+        <p>Motor V6 Biturbo &nbsp;·&nbsp; 450 HP</p>
+        <div class="card-footer"><span class="price">$1,900,000 MXN</span><a href="#contacto" class="card-btn">Cotizar</a></div>
+      </div>
+    </div>
+    <div class="car-card reveal" style="transition-delay:0.2s">
+      <div class="car-card-img"><img src="https://i.blogs.es/f47eeb/audi-r8-v10-plus-coupe-competition-package--1-/840_560.jpg" alt="Audi R8"></div>
+      <div class="card-content">
+        <div class="card-brand">Audi</div>
+        <h3>R8</h3>
+        <p>Motor V10 &nbsp;·&nbsp; 570 HP</p>
+        <div class="card-footer"><span class="price">$3,500,000 MXN</span><a href="#contacto" class="card-btn">Cotizar</a></div>
+      </div>
+    </div>
+    <div class="car-card reveal" style="transition-delay:0.3s">
+      <div class="car-card-img"><img src="https://cdn.motor1.com/images/mgl/JJkj4/s3/nissan-gt-r-t-spec.jpg" alt="Nissan GT-R"></div>
+      <div class="card-content">
+        <div class="card-brand">Nissan</div>
+        <h3>GT-R</h3>
+        <p>Motor V6 Biturbo &nbsp;·&nbsp; 565 HP</p>
+        <div class="card-footer"><span class="price">$2,800,000 MXN</span><a href="#contacto" class="card-btn">Cotizar</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SEMINUEVOS -->
+<section class="section" id="seminuevos">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-label">Certificados</div>
+      <div class="section-title">Vehículos Seminuevos</div>
+    </div>
+    <div class="section-count">03</div>
+  </div>
+  <div class="cars-grid">
+    <div class="car-card reveal">
+      <div class="car-card-img"><img src="https://i.blogs.es/a5eacf/golf-gti/840_560.jpeg" alt="Golf GTI"></div>
+      <div class="card-content">
+        <div class="card-brand">Volkswagen</div>
+        <h3>Golf GTI</h3>
+        <p>Motor 2.0 Turbo &nbsp;·&nbsp; 241 HP</p>
+        <div class="card-footer"><span class="price">$750,000 MXN</span><a href="#contacto" class="card-btn">Cotizar</a></div>
+      </div>
+    </div>
+    <div class="car-card reveal" style="transition-delay:0.1s">
+      <div class="car-card-img"><img src="https://alemaniamotors.mx/wp-content/uploads/2024/11/D_751820-MLM78898247192_092024-F.jpg" alt="Audi A4"></div>
+      <div class="card-content">
+        <div class="card-brand">Audi</div>
+        <h3>A4</h3>
+        <p>Motor 2.0 Turbo &nbsp;·&nbsp; 261 HP</p>
+        <div class="card-footer"><span class="price">$1,050,000 MXN</span><a href="#contacto" class="card-btn">Cotizar</a></div>
+      </div>
+    </div>
+    <div class="car-card reveal" style="transition-delay:0.2s">
+      <div class="car-card-img"><img src="https://http2.mlstatic.com/D_NQ_NP_676190-MLM105639732651_012026-O-chevrolet-camaro-36-lt-at.webp" alt="Camaro"></div>
+      <div class="card-content">
+        <div class="card-brand">Chevrolet</div>
+        <h3>Camaro</h3>
+        <p>Motor V8 &nbsp;·&nbsp; 455 HP</p>
+        <div class="card-footer"><span class="price">$1,300,000 MXN</span><a href="#contacto" class="card-btn">Cotizar</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- USADOS -->
+<section class="section" id="usados">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-label">Accesibles</div>
+      <div class="section-title">Vehículos Usados</div>
+    </div>
+    <div class="section-count">03</div>
+  </div>
+  <div class="cars-grid">
+    <div class="car-card reveal">
+      <div class="car-card-img"><img src="https://acroadtrip.blob.core.windows.net/catalogo-imagenes/s/RT_V_92a80509b3f14cbda9680afa2a99c3e2.webp" alt="Jetta"></div>
+      <div class="card-content">
+        <div class="card-brand">Volkswagen</div>
+        <h3>Jetta</h3>
+        <p>Motor 1.4 Turbo &nbsp;·&nbsp; Sedán</p>
+        <div class="card-footer"><span class="price">$420,000 MXN</span><a href="#contacto" class="card-btn">Cotizar</a></div>
+      </div>
+    </div>
+    <div class="car-card reveal" style="transition-delay:0.1s">
+      <div class="car-card-img"><img src="https://upload.wikimedia.org/wikipedia/commons/7/76/2020_Nissan_Versa_SV_1.6L%2C_front_2.29.20.jpg" alt="Versa"></div>
+      <div class="card-content">
+        <div class="card-brand">Nissan</div>
+        <h3>Versa</h3>
+        <p>Motor 1.6L &nbsp;·&nbsp; 118 HP</p>
+        <div class="card-footer"><span class="price">$340,000 MXN</span><a href="#contacto" class="card-btn">Cotizar</a></div>
+      </div>
+    </div>
+    <div class="car-card reveal" style="transition-delay:0.2s">
+      <div class="car-card-img"><img src="https://faiautos.com/wp-content/uploads/2024/05/DSC08594-1.jpg" alt="Tahoe"></div>
+      <div class="card-content">
+        <div class="card-brand">Chevrolet</div>
+        <h3>Tahoe</h3>
+        <p>SUV V8 &nbsp;·&nbsp; 355 HP</p>
+        <div class="card-footer"><span class="price">$1,650,000 MXN</span><a href="#contacto" class="card-btn">Cotizar</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICIOS -->
+<section class="section" id="servicios">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-label">Lo que ofrecemos</div>
+      <div class="section-title">Nuestros Servicios</div>
+    </div>
+    <div class="section-count">03</div>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <img src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=800&q=80" alt="Finanzas">
+      <div class="service-overlay">
+        <div class="service-icon">💳</div>
+        <div class="service-name">Finanzas</div>
+        <div class="service-desc">Planes de crédito personalizados con las mejores tasas del mercado para que tu auto sea una realidad hoy.</div>
+        <a href="#contacto" class="service-link">Conocer más</a>
+      </div>
+    </div>
+    <div class="service-card reveal" style="transition-delay:0.12s">
+      <img src="https://images.unsplash.com/photo-1625047509252-ab38fb5c7343?w=800&q=80" alt="Taller">
+      <div class="service-overlay">
+        <div class="service-icon">🔧</div>
+        <div class="service-name">Taller</div>
+        <div class="service-desc">Mantenimiento y reparación con técnicos certificados y equipo de diagnóstico de última generación.</div>
+        <a href="#contacto" class="service-link">Conocer más</a>
+      </div>
+    </div>
+    <div class="service-card reveal" style="transition-delay:0.24s">
+      <img src="https://images.unsplash.com/photo-1560958089-b8a1929cea89?w=800&q=80" alt="Vende tu Auto">
+      <div class="service-overlay">
+        <div class="service-icon">🤝</div>
+        <div class="service-name">Vende tu Auto</div>
+        <div class="service-desc">Valuación inmediata y proceso transparente. Te damos el mejor precio por tu vehículo en 24 horas.</div>
+        <a href="#contacto" class="service-link">Conocer más</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section class="section" id="contacto">
+  <div class="contact-grid">
+    <div class="contact-info reveal">
+      <h2>Hablemos<br>de tu<br><em>próximo auto</em></h2>
+      <p>Nuestro equipo está listo para asesorarte y encontrar el vehículo perfecto para ti. Sin presiones, con total transparencia.</p>
+      <div class="contact-details">
+        <div class="contact-detail">
+          <div class="icon">📍</div>
+          <span>Av. Revolución 1234, Ciudad de México</span>
+        </div>
+        <div class="contact-detail">
+          <div class="icon">📞</div>
+          <span>55-1234-5678</span>
+        </div>
+        <div class="contact-detail">
+          <div class="icon">⏰</div>
+          <span>Lun – Sáb · 9:00 AM – 7:00 PM</span>
+        </div>
+      </div>
+    </div>
+    <div class="reveal" style="transition-delay:0.15s">
+      <form>
+        <div class="form-group"><input type="text" placeholder="Nombre completo" required></div>
+        <div class="form-group"><input type="email" placeholder="Correo electrónico" required></div>
+        <div class="form-group"><input type="tel" placeholder="Teléfono"></div>
+        <div class="form-group"><textarea rows="4" placeholder="Mensaje o auto que deseas"></textarea></div>
+        <button type="submit">Enviar Cotización</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">MOTOR<span>SPORT</span></div>
+    <div class="footer-links">
+      <a href="#inicio">Inicio</a>
+      <a href="#nuevos">Nuevos</a>
+      <a href="#seminuevos">Seminuevos</a>
+      <a href="#usados">Usados</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#contacto">Contacto</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 CSS Motorsport — Todos los Derechos Reservados</p>
+    <p>Av. Revolución 1234, Ciudad de México</p>
+  </div>
+</footer>
+
+<script>
+// Header scroll
+const header = document.getElementById('header');
+window.addEventListener('scroll', () => header.classList.toggle('scrolled', scrollY > 60));
+
+// Scroll reveal
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
